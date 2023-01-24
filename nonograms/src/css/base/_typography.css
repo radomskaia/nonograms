@@ -13,7 +13,3 @@ body {
   font-size: 3.2rem;
   text-transform: uppercase;
 }
-
-.counter-text {
-  color: var(--static-red);
-}
