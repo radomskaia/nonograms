@@ -3,7 +3,7 @@ import { elementsDOM } from '@/js/elementsDOM.js';
 import { CSS_CLASSES } from '@/js/gameConstants.js';
 import { getGameState, setGameState } from '@/js/gameState.js';
 import { createGameTable } from '@/js/createHTML/gameField.js';
-import { createProcessMatrix } from '@/js/matrix.js';
+import { calculateClues, createProcessMatrix } from '@/js/matrix.js';
 import { createDOMElement } from '../utils.js';
 
 function updateLevel(id) {
@@ -14,6 +14,7 @@ function updateLevel(id) {
   setGameState('cellCount', id);
   createProcessMatrix();
   createGameTable();
+  calculateClues();
 }
 
 function createRadioButton(id) {
