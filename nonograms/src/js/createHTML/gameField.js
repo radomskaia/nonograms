@@ -1,7 +1,51 @@
 import { createDOMElement } from '@/js/utils.js';
-import { getDOMElement } from '@/js/elementsDOM.js';
+import { getDOMElement, setDOMElement } from '@/js/elementsDOM.js';
+import { getGameState, setGameState } from '@/js/gameState.js';
 
-function createGameCell(arr, isHeader = false) {
+function compareMatrix(levelMatrix, processMatrix, i, j) {
+  let correctCellCount = getGameState('correctCellCount');
+  const levelMatrixSum = getGameState('levelMatrixSum');
+  if (levelMatrix[i][j] === processMatrix[i][j]) {
+    correctCellCount += 1;
+  } else {
+    correctCellCount -= 1;
+  }
+  console.log('correctCellCount', correctCellCount);
+  setGameState('correctCellCount', correctCellCount);
+  if (correctCellCount === levelMatrixSum) {
+    console.log('WIN');
+  }
+}
+
+function leftButtonHandler(levelMatrix, i, j) {
+  const processMatrix = getGameState('processMatrix');
+  processMatrix[i][j] = processMatrix[i][j] === 0 ? 1 : 0;
+  compareMatrix(levelMatrix, processMatrix, i, j);
+}
+
+function rightButtonHandler(levelMatrix, i, j) {
+  const processMatrix = getGameState('processMatrix');
+  if (levelMatrix[i][j] === 0 && processMatrix[i][j] === 0) {
+    return;
+  }
+  processMatrix[i][j] = 0;
+  compareMatrix(levelMatrix, processMatrix, i, j);
+}
+
+const clickActions = {
+  0: {
+    toggle: 'filledCell',
+    remove: 'crossedCell',
+    handler: leftButtonHandler,
+  },
+  2: {
+    toggle: 'crossedCell',
+    remove: 'filledCell',
+    handler: rightButtonHandler,
+  },
+};
+
+function createGameCell(arr, isHeader, i = 0, j = 0) {
   const options = { classList: ['cell'] };
   if (isHeader) {
     options.tagName = 'th';
@@ -11,10 +55,65 @@ function createGameCell(arr, isHeader = false) {
   }
   const cell = createDOMElement(options);
   arr?.push(cell);
+
+  if (isHeader) {
+    return cell;
+  }
+
+  cell.addEventListener('mousedown', (event) => {
+    const levelMatrix = getGameState('levelMatrix');
+    if (event.button in clickActions) {
+      cell.classList.toggle(clickActions[event.button].toggle);
+      cell.classList.remove(clickActions[event.button].remove);
+      clickActions[event.button].handler(levelMatrix, i, j);
+    }
+  });
+
+  cell.addEventListener('contextmenu', (event) => {
+    event.preventDefault();
+  });
+
   return cell;
 }
 
-export default function createGameField() {
+export function createGameTable() {
+  const tbody = getDOMElement('tbody');
+  tbody.replaceChildren();
+  const cellCount = getGameState('cellCount');
+  const gameCells = [];
+  const gameClues = {
+    row: [],
+    column: [],
+  };
+  console.log('cellCount', cellCount);
+  for (let i = 0; i <= cellCount; i += 1) {
+    if (i !== 0) {
+      gameCells.push([]);
+    }
+    const gameRow = createDOMElement({
+      tagName: 'tr',
+      classList: ['gameRow'],
+    });
+    for (let j = 0; j <= cellCount; j += 1) {
+      let cell;
+      if (i === 0 && j === 0) {
+        cell = createGameCell(null, true);
+      } else if (j === 0) {
+        cell = createGameCell(gameClues.column, true);
+      } else if (i === 0) {
+        cell = createGameCell(gameClues.row, true);
+      } else {
+        cell = createGameCell(gameCells[i - 1], false, i - 1, j - 1);
+      }
+      gameRow.append(cell);
+    }
+    setDOMElement('gameCells', gameCells);
+    setDOMElement('gameClues', gameClues);
+    tbody.append(gameRow);
+  }
+}
+
+export function createGameField() {
   const elements = {};
   elements.fieldWrapper = createDOMElement({
     tagName: 'table',
@@ -24,30 +123,7 @@ export default function createGameField() {
     tagName: 'tbody',
   });
   elements.fieldWrapper.append(elements.tbody);
-  const gameCells = getDOMElement('gameCells');
-  const { row: rowClues, column: columnClues } = getDOMElement('gameClues');
-  for (let i = 0; i < 16; i += 1) {
-    if (i !== 0) {
-      gameCells.push([]);
-    }
-    const gameRow = createDOMElement({
-      tagName: 'tr',
-      classList: ['gameRow'],
-    });
-    for (let j = 0; j < 16; j += 1) {
-      let cell;
-      if (i === 0 && j === 0) {
-        cell = createGameCell(null, true);
-      } else if (j === 0) {
-        cell = createGameCell(columnClues, true);
-      } else if (i === 0) {
-        cell = createGameCell(rowClues, true);
-      } else {
-        cell = createGameCell(gameCells[i - 1]);
-      }
-      gameRow.append(cell);
-    }
-    elements.tbody.append(gameRow);
-  }
+  setDOMElement('tbody', elements.tbody);
+  createGameTable();
   return elements.fieldWrapper;
 }

@@ -2,7 +2,7 @@ import createActionButtons from '@/js/createHTML/actionButtons.js';
 import createLevelList from '@/js/createHTML/levelTabs.js';
 import { LEVELS } from '@/js/gameConstants.js';
 import { createModal } from '@/js/createHTML/modal.js';
-import createGameField from '@/js/createHTML/gameField.js';
+import { createGameField } from '@/js/createHTML/gameField.js';
 import { createDOMElement } from '../utils.js';
 
 /**
@@ -66,7 +66,7 @@ export default function createDOMTree() {
   allElements.buttonsWrapper = createDOMElement({
     classList: ['flex', 'flex--align-justify-center', 'flex_gap-10'],
   });
-  allElements.levelList = createLevelList(Object.keys(LEVELS));
+  allElements.levelList = createLevelList(Object.values(LEVELS));
   allElements.buttonsWrapper.append(
     allElements.levelList,
     ...createActionButtons({
