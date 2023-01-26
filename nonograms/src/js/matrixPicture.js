@@ -1,4 +1,4 @@
-const MatrixPicture = Object.freeze({
+const matrixPicture = Object.freeze({
   easy: {
     bat: [
       [0, 1, 0, 1, 0],
@@ -174,4 +174,4 @@ const MatrixPicture = Object.freeze({
   },
 });
 
-export default MatrixPicture;
+export default matrixPicture;
