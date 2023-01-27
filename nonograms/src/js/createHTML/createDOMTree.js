@@ -63,10 +63,12 @@ export default function createDOMTree() {
     allElements.settingsWrapper
   );
 
+  allElements.fieldWrapper = createGameField();
   allElements.buttonsWrapper = createDOMElement({
     classList: ['flex', 'flex--align-justify-center', 'flex_gap-10'],
   });
   allElements.levelList = createLevels(Object.values(LEVELS));
+
   allElements.buttonsWrapper.append(
     allElements.levelList,
     ...createActionButtons({
@@ -76,8 +78,6 @@ export default function createDOMTree() {
       solution: () => {},
     })
   );
-
-  allElements.fieldWrapper = createGameField();
 
   allElements.container.append(
     allElements.flexDiv,

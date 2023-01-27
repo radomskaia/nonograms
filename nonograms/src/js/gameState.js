@@ -1,6 +1,5 @@
-// import { LEVELS } from "@/js/gameConstants.js";
 import matrixPicture from './matrixPicture.js';
-// import { elementsDOM } from "@/js/elementsDOM.js";
+import { getDOMElement } from './elementsDOM.js';
 
 const gameState = {
   timer: 0,
@@ -31,4 +30,16 @@ export function setGameState(parameter, value) {
       `Cannot set non-existent property "${parameter}" in gameState.`
     );
   }
+}
+
+export function resetGameField() {
+  const gameCells = getDOMElement('gameCells');
+  gameState.processMatrix.forEach((row, i) => {
+    row.forEach((cell, j) => {
+      gameState.processMatrix[i][j] = 0;
+      gameCells[i][j].classList.remove('crossedCell');
+      gameCells[i][j].classList.remove('filledCell');
+    });
+  });
+  gameState.correctCellCount = 0;
 }

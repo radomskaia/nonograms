@@ -2,14 +2,20 @@ import { createDOMElement } from '../utils.js';
 
 import { elementsDOM, getDOMElement, setDOMElement } from '../elementsDOM.js';
 import { CSS_CLASSES } from '../gameConstants.js';
-import { getGameState, setGameState } from '../gameState.js';
-import { createGameTable } from './gameField.js';
-import { calculateClues, createProcessMatrix } from '../matrix.js';
+import { getGameState, resetGameField, setGameState } from '../gameState.js';
+import { createGameTable, renderGameClues } from './gameField.js';
+import {
+  calculateClues,
+  calculateLevelMatrixSum,
+  createProcessMatrix,
+} from '../matrix.js';
 import matrixPicture from '../matrixPicture.js';
 
 export function updateLevel() {
   calculateClues();
   createProcessMatrix();
+  renderGameClues();
+  calculateLevelMatrixSum();
 }
 
 function updateDropList() {
@@ -23,8 +29,7 @@ function updateDropList() {
       const firstElement = value.entries().next();
       firstElement.value[1].selected = true;
       setGameState('levelMatrix', matrixPicture[key][firstElement.value[0]]);
-      calculateClues();
-      createProcessMatrix();
+      updateLevel();
     } else {
       value.forEach((item) => {
         item.classList.add('display-none');
@@ -39,9 +44,9 @@ function updateTab(id) {
     return;
   }
   setGameState('cellCount', id);
+  createGameTable();
   updateDropList();
   updateLevel();
-  createGameTable();
 }
 
 function createRadioButton(id) {
@@ -99,6 +104,14 @@ function createDropList() {
       id: 'level-picture',
     },
   });
+  levelSelect.addEventListener('change', () => {
+    setGameState(
+      'levelMatrix',
+      matrixPicture[getGameState('cellCount')][levelSelect.value]
+    );
+    updateLevel();
+    resetGameField();
+  });
   const options = {};
   const optionsElements = new Map();
   Object.entries(matrixPicture).forEach(([key, value]) => {
@@ -120,7 +133,6 @@ function createDropList() {
     });
   });
   setDOMElement('options', optionsElements);
-  console.log(optionsElements);
   return levelSelect;
 }
 
@@ -133,6 +145,5 @@ export function createLevels(levels) {
   const levelDropList = createDropList();
   updateDropList();
   levelWrapper.append(levelList, levelDropList);
-  console.log(getDOMElement('levelButtons'));
   return levelWrapper;
 }

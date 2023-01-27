@@ -10,7 +10,6 @@ function compareMatrix(levelMatrix, processMatrix, i, j) {
   } else {
     correctCellCount -= 1;
   }
-  console.log('correctCellCount', correctCellCount);
   setGameState('correctCellCount', correctCellCount);
   if (correctCellCount === levelMatrixSum) {
     console.log('WIN');
@@ -44,18 +43,6 @@ const clickActions = {
     handler: rightButtonHandler,
   },
 };
-
-export function renderGameClues() {
-  const gameClues = getDOMElement('gameClues');
-  const gameCluesContent = getGameState('clues');
-
-  Object.entries(gameCluesContent).forEach(([key, value]) => {
-    const joinSymbol = key === 'row' ? ' ' : '\n\n';
-    value.forEach((arr, index) => {
-      gameClues[key][index].textContent += arr.join(joinSymbol);
-    });
-  });
-}
 
 function createGameCell(arr, isHeader, i = 0, j = 0) {
   const options = { classList: ['cell'] };
@@ -122,7 +109,6 @@ export function createGameTable() {
     setDOMElement('gameClues', gameClues);
     tbody.append(gameRow);
   }
-  renderGameClues();
 }
 
 export function createGameField() {
@@ -138,4 +124,16 @@ export function createGameField() {
   setDOMElement('tbody', elements.tbody);
   createGameTable();
   return elements.fieldWrapper;
+}
+
+export function renderGameClues() {
+  const gameCluesElements = getDOMElement('gameClues');
+  const gameCluesContent = getGameState('clues');
+
+  Object.entries(gameCluesContent).forEach(([key, value]) => {
+    const joinSymbol = key === 'row' ? ' ' : '\n\n';
+    value.forEach((arr, index) => {
+      gameCluesElements[key][index].textContent = arr.join(joinSymbol);
+    });
+  });
 }
