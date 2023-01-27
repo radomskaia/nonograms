@@ -1,13 +1,5 @@
 module.exports = {
   root: true,
-  settings: {
-    'import/resolver': {
-      alias: {
-        map: [['@', './src']],
-        extensions: ['.js'],
-      },
-    },
-  },
   env: {
     browser: true,
     es2022: true,

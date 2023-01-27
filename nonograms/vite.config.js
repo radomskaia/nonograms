@@ -19,9 +19,4 @@ export default defineConfig({
       plugins: [postcssImport(), autoprefixer()],
     },
   },
-  resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-    },
-  },
 });

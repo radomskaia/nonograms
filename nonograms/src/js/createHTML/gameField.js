@@ -45,7 +45,7 @@ const clickActions = {
   },
 };
 
-function renderGameClues() {
+export function renderGameClues() {
   const gameClues = getDOMElement('gameClues');
   const gameCluesContent = getGameState('clues');
 
