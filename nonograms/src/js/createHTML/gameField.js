@@ -1,6 +1,7 @@
 import { createDOMElement } from '../utils.js';
 import { getDOMElement, setDOMElement } from '../elementsDOM.js';
 import { getGameState, setGameState } from '../gameState.js';
+import { showModalWindow } from './modal.js';
 
 function compareMatrix(levelMatrix, processMatrix, i, j) {
   let correctCellCount = getGameState('correctCellCount');
@@ -11,8 +12,10 @@ function compareMatrix(levelMatrix, processMatrix, i, j) {
     correctCellCount -= 1;
   }
   setGameState('correctCellCount', correctCellCount);
+  console.log(correctCellCount);
   if (correctCellCount === levelMatrixSum) {
     console.log('WIN');
+    showModalWindow();
   }
 }
 

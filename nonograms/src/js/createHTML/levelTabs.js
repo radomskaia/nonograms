@@ -14,21 +14,31 @@ import matrixPicture from '../matrixPicture.js';
 export function updateLevel() {
   calculateClues();
   createProcessMatrix();
-  renderGameClues();
   calculateLevelMatrixSum();
+  renderGameClues();
 }
 
-function updateDropList() {
+export function updateDropList(isSaved = false) {
   const currLevel = getGameState('cellCount');
   const options = getDOMElement('options');
+  const gameName = getGameState('levelName');
   options.forEach((value, key) => {
     if (currLevel === +key) {
       value.forEach((item) => {
         item.classList.remove('display-none');
       });
+      if (isSaved && value.has(gameName)) {
+        const savedOption = value.get(gameName);
+        savedOption.selected = true;
+      }
+      if (isSaved) {
+        return;
+      }
       const firstElement = value.entries().next();
       firstElement.value[1].selected = true;
-      setGameState('levelMatrix', matrixPicture[key][firstElement.value[0]]);
+      const levelName = firstElement.value[0];
+      setGameState('levelMatrix', matrixPicture[key][levelName]);
+      setGameState('levelName', levelName);
       updateLevel();
     } else {
       value.forEach((item) => {
@@ -38,7 +48,7 @@ function updateDropList() {
   });
 }
 
-function updateTab(id) {
+export function updateTab(id) {
   const cellCount = getGameState('cellCount');
   if (cellCount === id) {
     return;
@@ -105,9 +115,11 @@ function createDropList() {
     },
   });
   levelSelect.addEventListener('change', () => {
+    const levelName = levelSelect.value;
+    setGameState('levelName', levelName);
     setGameState(
       'levelMatrix',
-      matrixPicture[getGameState('cellCount')][levelSelect.value]
+      matrixPicture[getGameState('cellCount')][levelName]
     );
     updateLevel();
     resetGameField();
