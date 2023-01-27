@@ -1,10 +1,11 @@
-// import { gameState } from "@/js/gameState.js";
-import { elementsDOM } from '@/js/elementsDOM.js';
-import { CSS_CLASSES } from '@/js/gameConstants.js';
-import { getGameState, setGameState } from '@/js/gameState.js';
-import { createGameTable } from '@/js/createHTML/gameField.js';
-import { calculateClues, createProcessMatrix } from '@/js/matrix.js';
 import { createDOMElement } from '../utils.js';
+
+// import { gameState } from "@/js/gameState.js";
+import { elementsDOM } from '../elementsDOM.js';
+import { CSS_CLASSES } from '../gameConstants.js';
+import { getGameState, setGameState } from '../gameState.js';
+import { createGameTable } from './gameField.js';
+import { calculateClues, createProcessMatrix } from '../matrix.js';
 
 function updateLevel(id) {
   const cellCount = getGameState('cellCount');
