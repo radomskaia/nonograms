@@ -1,38 +1,33 @@
 import { createDOMElement } from '../utils.js';
 
-import { getDOMElement, setDOMElement } from '../elementsDOM.js';
+import { setDOMElement } from '../elementsDOM.js';
 import { CSS_CLASSES } from '../gameConstants.js';
 import { getGameState, resetGameField, setGameState } from '../gameState.js';
 import { createGameTable, renderGameClues } from './gameField.js';
-import {
-  calculateClues,
-  calculateLevelMatrixSum,
-  createProcessMatrix,
-} from '../matrix.js';
+import calculateMatrix from '../matrix.js';
 import matrixPicture from '../matrixPicture.js';
 
+const options = new Map();
+
 export function updateLevel() {
-  calculateClues();
-  createProcessMatrix();
-  calculateLevelMatrixSum();
+  calculateMatrix();
   renderGameClues();
   resetGameField();
 }
 
-export function updateDropList(isSaved = false) {
+export function updateDropList(isContinue = false) {
   const currLevel = getGameState('cellCount');
-  const options = getDOMElement('options');
   const gameName = getGameState('levelName');
   options.forEach((value, key) => {
     if (currLevel === +key) {
       value.forEach((item) => {
         item.classList.remove('display-none');
       });
-      if (isSaved && value.has(gameName)) {
+      if (isContinue && value.has(gameName)) {
         const savedOption = value.get(gameName);
         savedOption.selected = true;
       }
-      if (isSaved) {
+      if (isContinue) {
         return;
       }
       const firstElement = value.entries().next();
@@ -106,45 +101,39 @@ function createLevelList(levels) {
   return levelList;
 }
 
+function dropListHandler(levelName) {
+  setGameState('levelName', levelName);
+  setGameState(
+    'levelMatrix',
+    matrixPicture[getGameState('cellCount')][levelName]
+  );
+  updateLevel();
+}
+
 function createDropList() {
-  const levelSelect = createDOMElement({
+  const dropList = createDOMElement({
     tagName: 'select',
     classList: ['levelField'],
     attributes: {
       id: 'level-picture',
     },
   });
-  levelSelect.addEventListener('change', () => {
-    const levelName = levelSelect.value;
-    setGameState('levelName', levelName);
-    setGameState(
-      'levelMatrix',
-      matrixPicture[getGameState('cellCount')][levelName]
-    );
-    updateLevel();
+  dropList.addEventListener('change', () => {
+    dropListHandler(dropList.value);
   });
-  const options = {};
-  const optionsElements = new Map();
+
   Object.entries(matrixPicture).forEach(([key, value]) => {
-    options[key] = [];
+    options.set(key, new Map());
     Object.keys(value).forEach((name) => {
-      options[key].push(name);
-    });
-  });
-  Object.entries(options).forEach(([key, value]) => {
-    optionsElements.set(key, new Map());
-    value.forEach((item) => {
       const optionEl = createDOMElement({
         tagName: 'option',
-        textContent: item,
+        textContent: name,
       });
-
-      optionsElements.get(key).set(item, optionEl);
-      levelSelect.append(optionEl);
+      options.get(key).set(name, optionEl);
+      dropList.append(optionEl);
     });
   });
-  setDOMElement('options', optionsElements);
-  return levelSelect;
+  return dropList;
 }
 
 export function createLevels(levels) {
@@ -154,8 +143,6 @@ export function createLevels(levels) {
   });
   const levelList = createLevelList(levels);
   const levelDropList = createDropList();
-  updateDropList();
-  updateLevel();
   levelWrapper.append(levelList, levelDropList);
   return levelWrapper;
 }
