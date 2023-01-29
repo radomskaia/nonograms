@@ -48,6 +48,8 @@ const clickActions = {
   },
 };
 
+let tbody;
+
 function createGameCell(arr, isHeader, i = 0, j = 0) {
   const options = { classList: ['cell'] };
   if (isHeader) {
@@ -84,7 +86,6 @@ function createGameCell(arr, isHeader, i = 0, j = 0) {
 }
 
 export function createGameTable() {
-  const tbody = getDOMElement('tbody');
   tbody.replaceChildren();
   const cellCount = getGameState('cellCount');
   const gameCells = [];
@@ -120,18 +121,16 @@ export function createGameTable() {
 }
 
 export function createGameField() {
-  const elements = {};
-  elements.fieldWrapper = createDOMElement({
+  const fieldWrapper = createDOMElement({
     tagName: 'table',
     classList: ['gameTable'],
   });
-  elements.tbody = createDOMElement({
+  tbody = createDOMElement({
     tagName: 'tbody',
   });
-  elements.fieldWrapper.append(elements.tbody);
-  setDOMElement('tbody', elements.tbody);
+  fieldWrapper.append(tbody);
   createGameTable();
-  return elements.fieldWrapper;
+  return fieldWrapper;
 }
 
 export function renderGameClues() {
