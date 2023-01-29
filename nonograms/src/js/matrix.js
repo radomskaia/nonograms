@@ -1,6 +1,6 @@
 import { getGameState, setGameState } from './gameState.js';
 
-export function createProcessMatrix() {
+function createProcessMatrix() {
   const cellCount = getGameState('cellCount');
   const gameMatrix = Array.from({ length: cellCount }, () =>
     Array(cellCount).fill(0)
@@ -8,7 +8,7 @@ export function createProcessMatrix() {
   setGameState('processMatrix', gameMatrix);
 }
 
-export function calculateLevelMatrixSum() {
+function calculateLevelMatrixSum() {
   const levelMatrix = getGameState('levelMatrix');
   const sum = levelMatrix.reduce(
     (total, row) => total + row.reduce((rowSum, cell) => rowSum + cell, 0),
@@ -18,7 +18,7 @@ export function calculateLevelMatrixSum() {
   console.log('sum', sum);
 }
 
-export function calculateClues() {
+function calculateClues() {
   const levelMatrix = getGameState('levelMatrix');
   const { length } = levelMatrix;
   const clues = {
@@ -60,4 +60,10 @@ export function calculateClues() {
     }
   });
   setGameState('clues', clues);
+}
+
+export default function calculateMatrix() {
+  calculateClues();
+  createProcessMatrix();
+  calculateLevelMatrixSum();
 }
