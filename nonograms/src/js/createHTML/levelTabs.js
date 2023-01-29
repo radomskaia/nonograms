@@ -16,6 +16,7 @@ export function updateLevel() {
   createProcessMatrix();
   calculateLevelMatrixSum();
   renderGameClues();
+  resetGameField();
 }
 
 export function updateDropList(isSaved = false) {
@@ -122,7 +123,6 @@ function createDropList() {
       matrixPicture[getGameState('cellCount')][levelName]
     );
     updateLevel();
-    resetGameField();
   });
   const options = {};
   const optionsElements = new Map();
