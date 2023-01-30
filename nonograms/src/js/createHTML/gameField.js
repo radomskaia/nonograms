@@ -4,9 +4,9 @@ import { getGameState, setGameState } from '../gameState.js';
 import { showModalWindow } from './modal.js';
 import { saveTimer, startTimer, stopTimer } from './timer.js';
 
-function checkGameOver(correctCellCount) {
+function checkGameOver(correctCount) {
   const levelMatrixSum = getGameState('levelMatrixSum');
-  if (correctCellCount !== levelMatrixSum) {
+  if (correctCount !== levelMatrixSum) {
     return;
   }
 
@@ -18,16 +18,16 @@ function checkGameOver(correctCellCount) {
 }
 
 function changeCorrectCount(correctValue, userValue) {
-  let correctCellCount = getGameState('correctCellCount');
+  let correctCount = getGameState('correctCount');
   const value = userValue === 2 ? 0 : userValue;
 
   if (correctValue === value) {
-    correctCellCount += 1;
+    correctCount += 1;
   } else {
-    correctCellCount -= 1;
+    correctCount -= 1;
   }
-  setGameState('correctCellCount', correctCellCount);
-  checkGameOver(correctCellCount);
+  setGameState('correctCount', correctCount);
+  checkGameOver(correctCount);
 }
 
 function leftButtonHandler(correctValue, oldValue) {
@@ -71,13 +71,13 @@ function mousedownHandler(event, cell, i, j) {
     setGameState('isTimer', true);
   }
   const levelMatrix = getGameState('levelMatrix');
-  const processMatrix = getGameState('processMatrix');
+  const userMatrix = getGameState('userMatrix');
   if (event.button in clickActions) {
     cell.classList.toggle(clickActions[event.button].toggle);
     cell.classList.remove(clickActions[event.button].remove);
-    processMatrix[i][j] = clickActions[event.button].handler(
+    userMatrix[i][j] = clickActions[event.button].handler(
       levelMatrix[i][j],
-      processMatrix[i][j]
+      userMatrix[i][j]
     );
   }
 }
@@ -110,13 +110,13 @@ function createGameCell(arr, isHeader, i = 0, j = 0) {
 
 export function createGameTable() {
   tbody.replaceChildren();
-  const cellCount = getGameState('cellCount');
+  const size = getGameState('size');
   const gameCells = [];
   const gameClues = {
     row: [],
     column: [],
   };
-  for (let i = 0; i <= cellCount; i += 1) {
+  for (let i = 0; i <= size; i += 1) {
     if (i !== 0) {
       gameCells.push([]);
     }
@@ -124,7 +124,7 @@ export function createGameTable() {
       tagName: 'tr',
       classList: ['gameRow'],
     });
-    for (let j = 0; j <= cellCount; j += 1) {
+    for (let j = 0; j <= size; j += 1) {
       let cell;
       if (i === 0 && j === 0) {
         cell = createGameCell(null, true);
