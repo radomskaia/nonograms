@@ -6,8 +6,7 @@ import { saveTimer, startTimer, stopTimer } from './timer.js';
 import { CSS_CLASSES, DOM_ELEMENTS, GAME_STATES } from '../gameConstants.js';
 
 function checkGameOver(correctCount) {
-  const levelMatrixSum = getGameState(GAME_STATES.levelMatrixSum);
-  if (correctCount !== levelMatrixSum) {
+  if (correctCount !== getGameState(GAME_STATES.levelMatrixSum)) {
     return;
   }
 
@@ -19,14 +18,10 @@ function checkGameOver(correctCount) {
 }
 
 function changeCorrectCount(correctValue, userValue) {
-  let correctCount = getGameState(GAME_STATES.correctCount);
-
   const value = userValue === 2 ? 0 : userValue;
-  if (correctValue === value) {
-    correctCount += 1;
-  } else {
-    correctCount -= 1;
-  }
+  let correctCount = getGameState(GAME_STATES.correctCount);
+  correctCount += correctValue === value ? 1 : -1;
+
   setGameState(GAME_STATES.correctCount, correctCount);
   checkGameOver(correctCount);
 }
@@ -37,10 +32,10 @@ function leftButtonHandler(correctValue, oldValue) {
   return newValue;
 }
 
-function rightButtonHandler(correctValue, oldValue) {
-  const newValue = oldValue === 2 ? 0 : 2;
+function rightButtonHandler(correctValue, previousValue) {
+  const newValue = previousValue === 2 ? 0 : 2;
 
-  if (oldValue === 1) {
+  if (previousValue === 1) {
     changeCorrectCount(correctValue, newValue);
   }
   return newValue;
@@ -62,25 +57,25 @@ const clickActions = {
 let tbody;
 
 function mousedownHandler(event, cell, i, j) {
-  const isEndGame = getGameState(GAME_STATES.isEndGame);
-  const isTimer = getGameState(GAME_STATES.isTimer);
-  if (isEndGame) {
+  if (getGameState(GAME_STATES.isEndGame)) {
     return;
   }
-  if (!isTimer) {
+
+  if (!getGameState(GAME_STATES.isTimer)) {
     startTimer();
     setGameState(GAME_STATES.isTimer, true);
   }
+
+  const action = clickActions[event.button];
+
+  if (!action) return;
+
   const levelMatrix = getGameState(GAME_STATES.levelMatrix);
   const userMatrix = getGameState(GAME_STATES.userMatrix);
-  if (event.button in clickActions) {
-    cell.classList.toggle(clickActions[event.button].toggle);
-    cell.classList.remove(clickActions[event.button].remove);
-    userMatrix[i][j] = clickActions[event.button].handler(
-      levelMatrix[i][j],
-      userMatrix[i][j]
-    );
-  }
+
+  cell.classList.toggle(action.toggle);
+  cell.classList.remove(action.remove);
+  userMatrix[i][j] = action.handler(levelMatrix[i][j], userMatrix[i][j]);
 }
 
 function createGameCell(arr, isHeader, i = 0, j = 0) {
@@ -94,17 +89,12 @@ function createGameCell(arr, isHeader, i = 0, j = 0) {
   const cell = createDOMElement(options);
   arr?.push(cell);
 
-  if (isHeader) {
-    return cell;
+  if (!isHeader) {
+    cell.addEventListener('mousedown', (event) =>
+      mousedownHandler(event, cell, i, j)
+    );
+    cell.addEventListener('contextmenu', (event) => event.preventDefault());
   }
-
-  cell.addEventListener('mousedown', (event) => {
-    mousedownHandler(event, cell, i, j);
-  });
-
-  cell.addEventListener('contextmenu', (event) => {
-    event.preventDefault();
-  });
 
   return cell;
 }
