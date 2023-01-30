@@ -1,22 +1,23 @@
 import { getGameState, setGameState } from './gameState.js';
+import { GAME_STATES } from './gameConstants.js';
 
 function createUserMatrix() {
-  const size = getGameState('size');
+  const size = getGameState(GAME_STATES.size);
   const userMatrix = Array.from({ length: size }, () => Array(size).fill(0));
-  setGameState('userMatrix', userMatrix);
+  setGameState(GAME_STATES.userMatrix, userMatrix);
 }
 
 function calculateLevelMatrixSum() {
-  const levelMatrix = getGameState('levelMatrix');
+  const levelMatrix = getGameState(GAME_STATES.levelMatrix);
   const sum = levelMatrix.reduce(
     (total, row) => total + row.reduce((rowSum, cell) => rowSum + cell, 0),
     0
   );
-  setGameState('levelMatrixSum', sum);
+  setGameState(GAME_STATES.levelMatrixSum, sum);
 }
 
 function calculateClues() {
-  const levelMatrix = getGameState('levelMatrix');
+  const levelMatrix = getGameState(GAME_STATES.levelMatrix);
   const { length } = levelMatrix;
   const clues = {
     column: Array.from({ length }, () => []),
@@ -56,7 +57,7 @@ function calculateClues() {
       });
     }
   });
-  setGameState('clues', clues);
+  setGameState(GAME_STATES.clues, clues);
 }
 
 export default function calculateMatrix() {
