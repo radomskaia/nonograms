@@ -31,8 +31,5 @@ export function createModal() {
 
   modal.append(modalText, modalButton);
 
-  return {
-    modal,
-    text: modalText,
-  };
+  return modal;
 }
