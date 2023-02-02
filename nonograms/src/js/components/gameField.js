@@ -8,17 +8,20 @@ import {
   DOM_ELEMENTS,
   GAME_STATES,
   MODAL_MESSAGES,
+  SOUNDS,
 } from '../gameConstants.js';
 import { pushScoreTable, saveScoreTable } from './scoreTable.js';
+import { buttonDisabled } from './actionButtons.js';
+import { playAudio } from './audio.js';
 
 function checkGameOver(correctCount) {
   if (correctCount !== getGameState(GAME_STATES.levelMatrixSum)) {
     return;
   }
+  playAudio(SOUNDS.victory);
   stopTimer();
   saveTimer();
   setGameState(GAME_STATES.isEndGame, true);
-  showModalWindow();
   const name = getGameState(GAME_STATES.levelName);
   const size = getGameState([GAME_STATES.size]);
   const timer = getGameState([GAME_STATES.timer]);
@@ -31,6 +34,7 @@ function checkGameOver(correctCount) {
       : ${getDOMElement(DOM_ELEMENTS.timerSeconds).textContent}`,
     ],
   };
+  buttonDisabled(false, [DOM_ELEMENTS.score]);
   pushScoreTable(winnerData);
   saveScoreTable();
   const textContent =
@@ -48,14 +52,28 @@ function changeCorrectCount(correctValue, userValue) {
   checkGameOver(correctCount);
 }
 
-function leftButtonHandler(correctValue, oldValue) {
-  const newValue = oldValue === 1 ? 0 : 1;
+function leftButtonHandler(correctValue, previousValue) {
+  let newValue;
+  if (previousValue === 1) {
+    newValue = 0;
+    playAudio(SOUNDS.clear);
+  } else {
+    newValue = 1;
+    playAudio(SOUNDS.filled);
+  }
   changeCorrectCount(correctValue, newValue);
   return newValue;
 }
 
 function rightButtonHandler(correctValue, previousValue) {
-  const newValue = previousValue === 2 ? 0 : 2;
+  let newValue;
+  if (previousValue === 2) {
+    newValue = 0;
+    playAudio(SOUNDS.clear);
+  } else {
+    newValue = 2;
+    playAudio(SOUNDS.crossed);
+  }
 
   if (previousValue === 1) {
     changeCorrectCount(correctValue, newValue);

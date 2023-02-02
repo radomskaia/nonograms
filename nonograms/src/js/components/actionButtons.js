@@ -19,12 +19,20 @@ import {
 import calculateMatrix from '../matrix.js';
 import { showModalWindow } from './modal.js';
 import { updateScoreTableView } from './scoreTable.js';
+import { toggleMuteAudio } from './audio.js';
+
+const buttons = {
+  [DOM_ELEMENTS.continueButton]: null,
+  [DOM_ELEMENTS.score]: null,
+  [DOM_ELEMENTS.save]: null,
+  volume: null,
+};
+
+export function buttonDisabled(isDisabled, button) {
+  buttons[button].disabled = isDisabled;
+}
 
 function saveGame() {
-  if (getGameState(GAME_STATES.isEndGame)) {
-    console.log('You cant save the game after solution');
-    return;
-  }
   saveTimer();
   saveToStorage(GAME_STATES.save, getGameState(GAME_STATES.save));
   buttonDisabled(false, [DOM_ELEMENTS.continueButton]);
@@ -40,7 +48,7 @@ export function resetGameField() {
   setGameState(GAME_STATES.correctCount, 0);
   setGameState(GAME_STATES.isEndGame, false);
   setGameState(GAME_STATES.isTimer, false);
-
+  buttonDisabled(false, [DOM_ELEMENTS.save]);
   const userMatrix = getGameState(GAME_STATES.userMatrix);
   getDOMElement(DOM_ELEMENTS.gameCells).forEach((row, i) => {
     row.forEach((cell, j) => {
@@ -82,7 +90,7 @@ function updateFromObj(obj, isContinue) {
 }
 
 function continueGame() {
-  const savedGame = loadFromStorage(GAME_STATES.savedGame);
+  const savedGame = loadFromStorage(GAME_STATES.save);
   if (!savedGame) {
     return;
   }
@@ -123,6 +131,7 @@ function showSolution() {
   setGameState(GAME_STATES.isEndGame, true);
   setGameState(GAME_STATES.correctCount, 0);
   stopTimer();
+  buttonDisabled(true, [DOM_ELEMENTS.save]);
 }
 
 function randomGame() {
@@ -145,9 +154,15 @@ function scoreButtonHandler() {
   showModalWindow(MODAL_MESSAGES.scoreTable, false);
 }
 
+function volumeHandler() {
+  toggleMuteAudio();
+  buttons.volume.textContent =
+    buttons.volume.textContent === 'SOUND ON' ? 'SOUND OFF' : 'SOUND ON';
+}
+
 const options = {
   settings: {
-    'sound': () => {},
+    'volume': volumeHandler,
     'change theme': changeTheme,
     'score': scoreButtonHandler,
   },
@@ -158,12 +173,6 @@ const options = {
     'solution': showSolution,
     'random game': randomGame,
   },
-};
-
-const buttons = {
-  [DOM_ELEMENTS.continueButton]: null,
-  [DOM_ELEMENTS.score]: null,
-  [DOM_ELEMENTS.save]: null,
 };
 
 export function createButtonsWrapper(type) {
@@ -179,5 +188,6 @@ export function createButtonsWrapper(type) {
     wrapper.append(button);
   });
 
+  buttons.volume.textContent = 'SOUND ON';
   return wrapper;
 }
