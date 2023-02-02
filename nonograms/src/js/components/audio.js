@@ -57,3 +57,7 @@ export function playAudio(type) {
     }
   });
 }
+
+export function playVictory() {
+  audioElements.victory.play();
+}
