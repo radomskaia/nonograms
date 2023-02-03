@@ -10,6 +10,8 @@ import { resetGameField } from './actionButtons.js';
 
 const options = new Map();
 
+const inputElements = {};
+
 export function updateLevel() {
   calculateMatrix();
   renderGameClues();
@@ -53,6 +55,7 @@ export function updateTab(id) {
     return;
   }
 
+  inputElements[id].checked = true;
   setGameState(GAME_STATES.size, id);
   createGameTable();
   updateDropList();
@@ -72,7 +75,7 @@ function createRadioButton(id) {
       id,
     },
   });
-
+  inputElements[id] = inputElement;
   if (id === getGameState(GAME_STATES.size)) {
     inputElement.checked = true;
   }
