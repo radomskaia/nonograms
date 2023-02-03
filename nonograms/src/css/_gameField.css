@@ -43,6 +43,16 @@
   border-right: 3px solid var(--cell-border);
 }
 
+[data-theme] {
+  .gameRow:not(:first-child) .cell:not(:first-child) {
+    cursor: url('../pen-light.svg') 0 25, pointer;
+  }
+}
+
+.gameRow:not(:first-child) .cell:not(:first-child) {
+  cursor: url('../pen-dark.svg') 0 25, pointer;
+}
+
 .filledCell {
   background-color: var(--cell);
 }

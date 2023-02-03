@@ -16,7 +16,7 @@ import calculateMatrix from '../matrix.js';
 import { showModalWindow } from './modal.js';
 import { updateScoreTableView } from './scoreTable.js';
 import { toggleMuteAudio } from './audio.js';
-import changeTheme from './changeTheme.js';
+import { changeTheme } from './changeTheme.js';
 
 const buttons = {
   [DOM_ELEMENTS.continueButton]: null,

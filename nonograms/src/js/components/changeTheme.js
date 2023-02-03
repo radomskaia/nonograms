@@ -7,7 +7,7 @@ import {
 } from '../gameConstants.js';
 import { getDOMElement } from '../elementsDOM.js';
 
-function toggleTheme(isDarkMode) {
+export function toggleTheme(isDarkMode) {
   getDOMElement([DOM_ELEMENTS.changeTheme]).src = isDarkMode
     ? ICONS_PATH.darkTheme
     : ICONS_PATH.lightTheme;
@@ -15,7 +15,7 @@ function toggleTheme(isDarkMode) {
   setGameState(GAME_STATES.isLightTheme, isDarkMode);
 }
 
-export default function changeTheme() {
+export function changeTheme() {
   const isLightTheme = !getGameState(GAME_STATES.isLightTheme);
   toggleTheme(isLightTheme);
 }
