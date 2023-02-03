@@ -102,6 +102,9 @@ const clickActions = {
 
 let tbody;
 
+let gameCells;
+let gameClues;
+
 function mousedownHandler(event, cell, i, j) {
   if (getGameState(GAME_STATES.isEndGame)) {
     return;
@@ -116,7 +119,9 @@ function mousedownHandler(event, cell, i, j) {
 
   const action = clickActions[event.button];
 
-  if (!action) return;
+  if (!action) {
+    return;
+  }
 
   const levelMatrix = getGameState(GAME_STATES.levelMatrix);
   const userMatrix = getGameState(GAME_STATES.userMatrix);
@@ -145,6 +150,15 @@ function createGameCell(arr, isHeader, i = 0, j = 0) {
     cell.addEventListener('click', (event) =>
       mousedownHandler(event, cell, i, j)
     );
+    cell.addEventListener('mouseenter', () => {
+      gameCells.forEach((row) => row[j].classList.add('highlightCell'));
+      gameClues.column[j].classList.add('highlightCell');
+    });
+
+    cell.addEventListener('mouseleave', () => {
+      gameCells.forEach((row) => row[j].classList.remove('highlightCell'));
+      gameClues.column[j].classList.remove('highlightCell');
+    });
   }
 
   return cell;
@@ -153,14 +167,15 @@ function createGameCell(arr, isHeader, i = 0, j = 0) {
 export function createGameTable() {
   tbody.replaceChildren();
   const size = getGameState('size');
-  const gameCells = [];
-  const gameClues = {
+  const cells = [];
+  gameClues = {
     row: [],
     column: [],
   };
+  gameCells = cells;
   for (let i = 0; i <= size; i += 1) {
     if (i !== 0) {
-      gameCells.push([]);
+      cells.push([]);
     }
     const gameRow = createDOMElement({
       tagName: 'tr',
@@ -175,13 +190,24 @@ export function createGameTable() {
       } else if (j === 0) {
         cell = createGameCell(gameClues.row, true);
       } else if (i === 0) {
-        cell = createGameCell(gameClues.column, true);
+        const headerCell = createGameCell(gameClues.column, true);
+        headerCell.addEventListener('mouseenter', () => {
+          cells.forEach((row) => row[j - 1].classList.add('highlightCell'));
+          headerCell.classList.add('highlightCell');
+        });
+
+        headerCell.addEventListener('mouseleave', () => {
+          cells.forEach((row) => row[j - 1].classList.remove('highlightCell'));
+          headerCell.classList.remove('highlightCell');
+        });
+        cell = headerCell;
       } else {
-        cell = createGameCell(gameCells[i - 1], false, i - 1, j - 1);
+        cell = createGameCell(cells[i - 1], false, i - 1, j - 1);
       }
       gameRow.append(cell);
     }
-    setDOMElement(DOM_ELEMENTS.gameCells, gameCells);
+
+    setDOMElement(DOM_ELEMENTS.gameCells, cells);
     setDOMElement(DOM_ELEMENTS.gameClues, gameClues);
     tbody.append(gameRow);
   }

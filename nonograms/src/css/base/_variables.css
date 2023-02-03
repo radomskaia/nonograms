@@ -24,11 +24,11 @@
   [data-theme] {
     --background-color: #1e2337;
     --primary: #ccc19f;
+    --dark: #ccc19f;
     --cell-border: #716b58;
     --cell: #262f4a;
     --primary-alpha: rgb(204 193 159 / 50%);
     --primary-alpha2: rgb(160 168 208 / 10%);
-    --dark: #ccc19f;
     --static-green: #1c274d;
     --static-green-alpha: rgba(28, 39, 77, 0.7);
     --static-white: #2b2d42;
