@@ -1,4 +1,5 @@
-import { SOUNDS } from '../gameConstants.js';
+import { GAME_STATES, SOUNDS } from '../gameConstants.js';
+import { saveToStorage } from '../utils.js';
 
 const soundsName = {
   [SOUNDS.clear]: 'clear.mp3',
@@ -26,10 +27,13 @@ export function audioInit() {
 }
 
 export function toggleMuteAudio() {
+  let isMuted;
   Object.keys(audioElements).forEach((key) => {
     const audio = audioElements[key];
     audio.muted = !audio.muted;
+    isMuted = audio.muted;
   });
+  saveToStorage(GAME_STATES.isMuted, isMuted);
 }
 
 function stopAudio(key) {

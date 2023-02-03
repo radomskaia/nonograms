@@ -20,6 +20,7 @@ import calculateMatrix from '../matrix.js';
 import { showModalWindow } from './modal.js';
 import { updateScoreTableView } from './scoreTable.js';
 import { toggleMuteAudio } from './audio.js';
+import changeTheme from './changeTheme.js';
 
 const buttons = {
   [DOM_ELEMENTS.continueButton]: null,
@@ -108,12 +109,6 @@ function continueGame() {
   });
 }
 
-function changeTheme() {
-  const isLightTheme = !getGameState(GAME_STATES.isLightTheme);
-  document.body.toggleAttribute(CSS_CLASSES.theme, isLightTheme);
-  setGameState(GAME_STATES.isLightTheme, isLightTheme);
-}
-
 function showSolution() {
   const levelMatrix = getGameState(GAME_STATES.levelMatrix);
   const userMatrix = getGameState(GAME_STATES.userMatrix);
@@ -144,7 +139,7 @@ function scoreButtonHandler() {
   showModalWindow(MODAL_MESSAGES.scoreTable, false);
 }
 
-function volumeHandler() {
+export function volumeHandler() {
   toggleMuteAudio();
   buttons.volume.textContent =
     buttons.volume.textContent === 'SOUND ON' ? 'SOUND OFF' : 'SOUND ON';
