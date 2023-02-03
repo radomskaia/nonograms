@@ -42,6 +42,4 @@ body {
       rgba(var(--content-background-alpha50))
     ),
     url('../bg.webp');
-  background-position: center;
-  background-size: cover;
 }
