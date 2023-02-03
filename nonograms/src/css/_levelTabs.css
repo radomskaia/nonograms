@@ -1,4 +1,6 @@
 .tabButton {
+  border: 1px solid var(--dark);
+  border-radius: var(--border-radius);
   padding: 5px;
   width: 100px;
   text-transform: capitalize;

@@ -5,7 +5,6 @@
 @import 'css/base/_utils.css';
 @import 'css/_gameField.css';
 @import 'css/_levelTabs.css';
-@import 'css/_timer.css';
 @import 'css/_scoreTable.css';
 @import 'css/_media-queries.css';
 
@@ -38,5 +37,11 @@ ul {
 }
 
 body {
-  background-color: var(--background-color);
+  background-image: linear-gradient(
+      rgba(var(--content-background-alpha50)),
+      rgba(var(--content-background-alpha50))
+    ),
+    url('../bg.webp');
+  background-position: center;
+  background-size: cover;
 }
