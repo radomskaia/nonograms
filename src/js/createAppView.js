@@ -1,5 +1,5 @@
 import { createDOMElement } from './utils.js';
-import { createButtonsWrapper } from './components/actionButtons.js';
+import createButtonsWrapper from './components/actionButtons.js';
 import { createLevelControls } from './components/levelTabs.js';
 import { LEVELS } from './gameConstants.js';
 import { createModal } from './components/modal.js';

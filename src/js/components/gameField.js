@@ -2,7 +2,13 @@ import { createDOMElement } from '../utils.js';
 import { getDOMElement, setDOMElement } from '../elementsDOM.js';
 import { getGameState, setGameState } from '../gameState.js';
 import { showModalWindow } from './modal.js';
-import { createTimer, saveTimer, startTimer, stopTimer } from './timer.js';
+import {
+  createTimer,
+  resetTimer,
+  saveTimer,
+  startTimer,
+  stopTimer,
+} from './timer.js';
 import {
   CSS_CLASSES,
   DOM_ELEMENTS,
@@ -11,7 +17,7 @@ import {
   SOUNDS,
 } from '../gameConstants.js';
 import { pushScoreTable, saveScoreTable } from './scoreTable.js';
-import { buttonDisabled } from './actionButtons.js';
+import { buttonDisabled } from './buttonsState.js';
 import { playAudio, playVictory } from './audio.js';
 
 function gameOver() {
@@ -234,6 +240,24 @@ export function renderGameClues() {
     const joinSymbol = key === 'row' ? ' ' : '\n\n';
     value.forEach((arr, index) => {
       gameCluesElements[key][index].textContent = arr.join(joinSymbol);
+    });
+  });
+}
+
+export function resetGameField() {
+  stopTimer();
+  resetTimer();
+  setGameState(GAME_STATES.correctCount, 0);
+  setGameState(GAME_STATES.isEndGame, false);
+  setGameState(GAME_STATES.isTimer, false);
+  buttonDisabled(true, [DOM_ELEMENTS.save]);
+  buttonDisabled(true, [DOM_ELEMENTS.reset]);
+  buttonDisabled(false, [DOM_ELEMENTS.solution]);
+  const userMatrix = getGameState(GAME_STATES.userMatrix);
+  getDOMElement(DOM_ELEMENTS.gameCells).forEach((row, i) => {
+    row.forEach((cell, j) => {
+      userMatrix[i][j] = 0;
+      cell.classList.remove(CSS_CLASSES.crossed, CSS_CLASSES.filled);
     });
   });
 }

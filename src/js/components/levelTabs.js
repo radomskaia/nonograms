@@ -3,13 +3,15 @@ import { createDOMElement } from '../utils.js';
 import { setDOMElement } from '../elementsDOM.js';
 import { CSS_CLASSES, GAME_STATES } from '../gameConstants.js';
 import { getGameState, setGameState } from '../gameState.js';
-import { createGameTable, renderGameClues } from './gameField.js';
+import {
+  createGameTable,
+  renderGameClues,
+  resetGameField,
+} from './gameField.js';
 import calculateMatrix from '../matrix.js';
 import gamesData from '../gamesData.js';
-import { resetGameField } from './actionButtons.js';
 
 const options = new Map();
-
 const inputElements = {};
 
 export function updateLevel() {
@@ -62,6 +64,14 @@ export function updateTab(id) {
   updateLevel();
 }
 
+function dropListHandler(levelName) {
+  const dataIndex = options.get(levelName).get(GAME_STATES.index);
+
+  setGameState(GAME_STATES.levelName, levelName);
+  setGameState(GAME_STATES.levelMatrix, gamesData[dataIndex].matrix);
+  updateLevel();
+}
+
 function createRadioButton(id) {
   const element = createDOMElement({
     tagName: 'li',
@@ -96,14 +106,6 @@ function createRadioButton(id) {
   element.addEventListener('click', () => updateTab(id));
 
   return element;
-}
-
-function dropListHandler(levelName) {
-  const dataIndex = options.get(levelName).get(GAME_STATES.index);
-
-  setGameState(GAME_STATES.levelName, levelName);
-  setGameState(GAME_STATES.levelMatrix, gamesData[dataIndex].matrix);
-  updateLevel();
 }
 
 function createDropList() {

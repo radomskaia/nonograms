@@ -3,7 +3,7 @@ import { updateDropList, updateLevel } from './components/levelTabs.js';
 import { DOM_ELEMENTS, GAME_STATES } from './gameConstants.js';
 import { isEmptyLocalStorage, loadFromStorage } from './utils.js';
 import { setGameState } from './gameState.js';
-import { buttonDisabled } from './components/actionButtons.js';
+import { buttonDisabled } from './components/buttonsState.js';
 import { audioInit, toggleMuteAudio } from './components/audio.js';
 import { toggleTheme } from './components/changeTheme.js';
 

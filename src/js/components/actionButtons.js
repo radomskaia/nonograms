@@ -1,8 +1,12 @@
 import { createDOMElement, loadFromStorage, saveToStorage } from '../utils.js';
-import { resetTimer, saveTimer, stopTimer, updateTimer } from './timer.js';
+import { saveTimer, stopTimer, updateTimer } from './timer.js';
 import { getDOMElement, setDOMElement } from '../elementsDOM.js';
 import { updateDropList, updateTab } from './levelTabs.js';
-import { createGameTable, renderGameClues } from './gameField.js';
+import {
+  createGameTable,
+  renderGameClues,
+  resetGameField,
+} from './gameField.js';
 import { getGameState, setGameState } from '../gameState.js';
 import gamesData from '../gamesData.js';
 import {
@@ -17,47 +21,35 @@ import { showModalWindow } from './modal.js';
 import { updateScoreTableView } from './scoreTable.js';
 import { toggleMuteAudio } from './audio.js';
 import { changeTheme } from './changeTheme.js';
+import { buttonDisabled, registerButton } from './buttonsState.js';
 
-const buttons = {
-  [DOM_ELEMENTS.continueButton]: null,
-  [DOM_ELEMENTS.score]: null,
-  [DOM_ELEMENTS.save]: null,
-  [DOM_ELEMENTS.reset]: null,
-  [DOM_ELEMENTS.solution]: null,
-  [DOM_ELEMENTS.volume]: null,
-  [DOM_ELEMENTS.changeTheme]: null,
-};
-
-export function buttonDisabled(isDisabled, button) {
-  buttons[button].disabled = isDisabled;
-}
-
-function saveGame() {
-  saveTimer();
-  saveToStorage(GAME_STATES.save, getGameState(GAME_STATES.save));
-  buttonDisabled(false, [DOM_ELEMENTS.continueButton]);
+function createButton(buttonName, callBack, path, title, type) {
+  const button = createDOMElement({
+    tagName: 'button',
+    classList: ['button'],
+  });
+  const img = createDOMElement({
+    tagName: 'img',
+    classList: ['iconButton', `iconButton--${type}`],
+    attributes: {
+      title,
+      src: path,
+      alt: buttonName,
+    },
+  });
+  if (
+    buttonName === DOM_ELEMENTS.volume ||
+    buttonName === DOM_ELEMENTS.changeTheme
+  ) {
+    setDOMElement(buttonName, img);
+  }
+  button.append(img);
+  button.addEventListener('click', callBack);
+  return button;
 }
 
 function setStatesFromObj(parameterList, obj) {
   parameterList.forEach((parameter) => setGameState(parameter, obj[parameter]));
-}
-
-export function resetGameField() {
-  stopTimer();
-  resetTimer();
-  setGameState(GAME_STATES.correctCount, 0);
-  setGameState(GAME_STATES.isEndGame, false);
-  setGameState(GAME_STATES.isTimer, false);
-  buttonDisabled(true, [DOM_ELEMENTS.save]);
-  buttonDisabled(true, [DOM_ELEMENTS.reset]);
-  buttonDisabled(false, [DOM_ELEMENTS.solution]);
-  const userMatrix = getGameState(GAME_STATES.userMatrix);
-  getDOMElement(DOM_ELEMENTS.gameCells).forEach((row, i) => {
-    row.forEach((cell, j) => {
-      userMatrix[i][j] = 0;
-      cell.classList.remove(CSS_CLASSES.crossed, CSS_CLASSES.filled);
-    });
-  });
 }
 
 function updateFromObj(obj, isContinue) {
@@ -89,6 +81,12 @@ function updateFromObj(obj, isContinue) {
 
     renderGameClues();
   }
+}
+
+function saveGame() {
+  saveTimer();
+  saveToStorage(GAME_STATES.save, getGameState(GAME_STATES.save));
+  buttonDisabled(false, [DOM_ELEMENTS.continueButton]);
 }
 
 function continueGame() {
@@ -189,32 +187,7 @@ const options = {
   },
 };
 
-function createButton(buttonName, callBack, path, title, type) {
-  const button = createDOMElement({
-    tagName: 'button',
-    classList: ['button'],
-  });
-  const img = createDOMElement({
-    tagName: 'img',
-    classList: ['iconButton', `iconButton--${type}`],
-    attributes: {
-      title,
-      src: path,
-      alt: buttonName,
-    },
-  });
-  if (
-    buttonName === DOM_ELEMENTS.volume ||
-    buttonName === DOM_ELEMENTS.changeTheme
-  ) {
-    setDOMElement(buttonName, img);
-  }
-  button.append(img);
-  button.addEventListener('click', callBack);
-  return button;
-}
-
-export function createButtonsWrapper(type) {
+export default function createButtonsWrapper(type) {
   const wrapper = createDOMElement({
     classList: ['flex', 'flex--align-justify-center', 'flex_gap-30'],
   });
@@ -222,9 +195,7 @@ export function createButtonsWrapper(type) {
   Object.entries(options[type]).forEach(([key, value]) => {
     const { callback, path, title } = value;
     const button = createButton(key, callback, path, title, type);
-    if (key in buttons) {
-      buttons[key] = button;
-    }
+    registerButton(key, button);
     wrapper.append(button);
   });
 
