@@ -13,64 +13,38 @@ const soundsName = {
   [SOUNDS.crossed]: 'crossed.mp3',
   [SOUNDS.victory]: 'victory.mp3',
 };
-
 const soundsSrc = './sounds/';
-
 const audioElements = {};
+const audioBuffers = {};
+const audioCtx = new AudioContext();
+let isMuted = false;
 
-let isPlay = false;
-
-function createAudio(src) {
-  const audio = new Audio(src);
-  audio.load();
-  return audio;
-}
-
-export function audioInit() {
-  Object.entries(soundsName).forEach(([key, name]) => {
-    audioElements[key] = createAudio(soundsSrc + name);
-  });
+export async function audioInit() {
+  await Promise.all(
+    Object.entries(soundsName).map(async ([type, filename]) => {
+      const response = await fetch(soundsSrc + filename);
+      const arrayBuffer = await response.arrayBuffer();
+      audioBuffers[type] = await audioCtx.decodeAudioData(arrayBuffer);
+    })
+  );
 }
 
 export function toggleMuteAudio() {
-  let isMuted;
-  Object.keys(audioElements).forEach((key) => {
-    const audio = audioElements[key];
-    audio.muted = !audio.muted;
-    isMuted = audio.muted;
-  });
+  isMuted = !isMuted;
   getDOMElement([DOM_ELEMENTS.volume]).src = isMuted
     ? ICONS_PATH.volumeOff
     : ICONS_PATH.volumeOn;
   saveToStorage(GAME_STATES.isMuted, isMuted);
 }
 
-function stopAudio(key) {
-  if (isPlay) {
-    const audio = audioElements[key];
-    audio.pause();
-    audio.currentTime = 0;
-  }
-}
-
 export function playAudio(type) {
-  Object.keys(audioElements).forEach((key) => {
-    stopAudio(key);
-    if (key === type) {
-      const audio = audioElements[key];
-      isPlay = true;
-      audio
-        .play()
-        .catch((error) =>
-          console.error('Ошибка воспроизведения аудио:', error)
-        );
-      audio.onended = () => {
-        isPlay = false;
-      };
-    }
-  });
-}
+  if (isMuted) {
+    return;
+  }
 
-export function playVictory() {
-  audioElements.victory.play();
+  const source = audioCtx.createBufferSource();
+  source.buffer = audioBuffers[type];
+  source.connect(audioCtx.destination);
+  source.start(0);
+  audioElements[type] = source;
 }

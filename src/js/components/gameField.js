@@ -18,10 +18,10 @@ import {
 } from '../gameConstants.js';
 import { pushScoreTable, saveScoreTable } from './scoreTable.js';
 import { buttonDisabled } from './buttonsState.js';
-import { playAudio, playVictory } from './audio.js';
+import { playAudio } from './audio.js';
 
 function gameOver() {
-  playVictory();
+  playAudio(SOUNDS.victory);
   stopTimer();
   saveTimer();
   setGameState(GAME_STATES.isEndGame, true);
