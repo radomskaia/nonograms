@@ -18,10 +18,14 @@ import {
 } from '../gameConstants.js';
 import { pushScoreTable, saveScoreTable } from './scoreTable.js';
 import { buttonDisabled } from './buttonsState.js';
-import { playAudio } from './audio.js';
+import { playAudio, playVictory } from './audio.js';
+
+let tbody;
+let gameCells;
+let gameClues;
 
 function gameOver() {
-  playAudio(SOUNDS.victory);
+  playVictory();
   stopTimer();
   saveTimer();
   setGameState(GAME_STATES.isEndGame, true);
@@ -106,11 +110,6 @@ const clickActions = {
   },
 };
 
-let tbody;
-
-let gameCells;
-let gameClues;
-
 function mousedownHandler(event, cell, i, j) {
   if (getGameState(GAME_STATES.isEndGame)) {
     return;
@@ -152,9 +151,9 @@ function createGameCell(arr, isHeader, i = 0, j = 0) {
       event.preventDefault();
       mousedownHandler(event, cell, i, j);
     });
-    cell.addEventListener('click', (event) => {
-      mousedownHandler(event, cell, i, j);
-    });
+    cell.addEventListener('click', (event) =>
+      mousedownHandler(event, cell, i, j)
+    );
     cell.addEventListener('mouseenter', () => {
       gameCells.forEach((row) => row[j].classList.add('highlightCell'));
       gameClues.column[j].classList.add('highlightCell');

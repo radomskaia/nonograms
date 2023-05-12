@@ -15,22 +15,35 @@ const soundsName = {
 };
 const soundsSrc = './sounds/';
 const audioElements = {};
-const audioBuffers = {};
-const audioCtx = new AudioContext();
-let isMuted = false;
+let isPlay = false;
 
-export async function audioInit() {
-  await Promise.all(
-    Object.entries(soundsName).map(async ([type, filename]) => {
-      const response = await fetch(soundsSrc + filename);
-      const arrayBuffer = await response.arrayBuffer();
-      audioBuffers[type] = await audioCtx.decodeAudioData(arrayBuffer);
-    })
-  );
+function createAudio(src) {
+  const audio = new Audio(src);
+  audio.load();
+  return audio;
+}
+
+function stopAudio(key) {
+  if (isPlay) {
+    const audio = audioElements[key];
+    audio.pause();
+    audio.currentTime = 0;
+  }
+}
+
+export function audioInit() {
+  Object.entries(soundsName).forEach(([key, name]) => {
+    audioElements[key] = createAudio(soundsSrc + name);
+  });
 }
 
 export function toggleMuteAudio() {
-  isMuted = !isMuted;
+  let isMuted;
+  Object.keys(audioElements).forEach((key) => {
+    const audio = audioElements[key];
+    audio.muted = !audio.muted;
+    isMuted = audio.muted;
+  });
   getDOMElement([DOM_ELEMENTS.volume]).src = isMuted
     ? ICONS_PATH.volumeOff
     : ICONS_PATH.volumeOn;
@@ -38,13 +51,23 @@ export function toggleMuteAudio() {
 }
 
 export function playAudio(type) {
-  if (isMuted) {
-    return;
-  }
+  Object.keys(audioElements).forEach((key) => {
+    stopAudio(key);
+    if (key === type) {
+      const audio = audioElements[key];
+      isPlay = true;
+      audio
+        .play()
+        .catch((error) =>
+          console.error('Ошибка воспроизведения аудио:', error)
+        );
+      audio.onended = () => {
+        isPlay = false;
+      };
+    }
+  });
+}
 
-  const source = audioCtx.createBufferSource();
-  source.buffer = audioBuffers[type];
-  source.connect(audioCtx.destination);
-  source.start(0);
-  audioElements[type] = source;
+export function playVictory() {
+  audioElements.victory.play();
 }
