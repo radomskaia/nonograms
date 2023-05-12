@@ -123,7 +123,7 @@ function mousedownHandler(event, cell, i, j) {
     buttonDisabled(false, [DOM_ELEMENTS.reset]);
   }
 
-  const action = clickActions[event.button];
+  const action = clickActions[event.button || event];
 
   if (!action) {
     return;
@@ -164,6 +164,32 @@ function createGameCell(arr, isHeader, i = 0, j = 0) {
     cell.addEventListener('mouseleave', () => {
       gameCells.forEach((row) => row[j].classList.remove('highlightCell'));
       gameClues.column[j].classList.remove('highlightCell');
+    });
+
+    let touchTime;
+    let touchTimer;
+
+    cell.addEventListener('touchstart', (event) => {
+      if (event.target === cell) {
+        event.preventDefault();
+        touchTime = Date.now();
+        touchTimer = setTimeout(() => {
+          mousedownHandler(2, cell, i, j);
+        }, 300);
+      }
+    });
+
+    cell.addEventListener('touchend', () => {
+      const now = Date.now();
+      const timeDiff = now - touchTime;
+      if (timeDiff <= 300) {
+        clearTimeout(touchTimer);
+        mousedownHandler(0, cell, i, j);
+      }
+    });
+
+    cell.addEventListener('touchcancel', () => {
+      clearTimeout(touchTimer);
     });
   }
 
